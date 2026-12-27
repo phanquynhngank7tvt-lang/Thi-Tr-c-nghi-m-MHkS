@@ -190,9 +190,27 @@ async function aiGradeUnknown(db, result) {
   return result;
 }
 
+// Liveness: giữ website có thể mở ngay cả khi Redis tạm thời mất kết nối.
 app.get('/api/health', async (_req, res) => {
-  try { await redis.ping(); res.json({ ok: true, redis: 'connected' }); }
-  catch (e) { console.error('GET /api/health:', e); res.status(503).json({ ok: false, error: 'Redis chưa kết nối. Kiểm tra URL và Token Upstash.' }); }
+  let redisStatus = 'disconnected';
+  try {
+    await redis.ping();
+    redisStatus = 'connected';
+  } catch (e) {
+    console.warn('Redis health check failed:', e.message);
+  }
+  res.status(200).json({ ok: true, app: 'running', redis: redisStatus, ready: redisStatus === 'connected' });
+});
+
+// Readiness: endpoint riêng để kiểm tra đầy đủ cả cơ sở dữ liệu.
+app.get('/api/ready', async (_req, res) => {
+  try {
+    await redis.ping();
+    res.json({ ok: true, ready: true, redis: 'connected' });
+  } catch (e) {
+    console.warn('Redis readiness check failed:', e.message);
+    res.status(503).json({ ok: false, ready: false, redis: 'disconnected', error: 'Redis chưa xác thực được. Kiểm tra REST URL và REST Token.' });
+  }
 });
 app.post('/api/teacher/login', async (req, res) => {
   if (!rateLimit(req, 'teacher-login', 10)) return res.status(429).json({ error: 'Bạn thử đăng nhập quá nhiều lần. Hãy chờ một phút.' });
