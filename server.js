@@ -228,16 +228,18 @@ app.post('/api/student/lookup', async (req, res) => {
     if (!code || code.length > 40) return res.json({ candidate: null });
     const db = await readDb();
     const c = (db.candidates || []).find(x => String(x.code || '').trim().toLowerCase() === code);
-    res.json({ candidate: c ? { name: c.name, code: c.code, group: c.group || '' } : null });
+    res.json({ candidate: c ? { code: c.code } : null });
   } catch (e) { console.error('POST /api/student/lookup:', e); res.status(503).json({ error: 'Không tra cứu được số báo danh từ Redis.' }); }
 });
 app.post('/api/student/login', async (req, res) => {
   if (!rateLimit(req, 'student-login', 20)) return res.status(429).json({ error: 'Thử đăng nhập quá nhiều lần. Hãy chờ một phút.' });
   try {
     const code = String(req.body?.code || '').trim().toLowerCase();
+    const name = String(req.body?.name || '').trim();
     const db = await readDb();
     const c = (db.candidates || []).find(x => String(x.code || '').trim().toLowerCase() === code);
     if (!c) return res.status(401).json({ error: 'Số báo danh chưa được giáo viên đăng ký.' });
+    if (!name || norm(name) !== norm(c.name)) return res.status(401).json({ error: 'Họ tên không khớp với số báo danh.' });
     res.json({ token: createSession('student', { code: String(c.code), name: c.name }), candidate: { name: c.name, code: c.code, group: c.group || '' } });
   } catch (e) { console.error('POST /api/student/login:', e); res.status(503).json({ error: 'Máy chủ không kiểm tra được số báo danh.' }); }
 });
