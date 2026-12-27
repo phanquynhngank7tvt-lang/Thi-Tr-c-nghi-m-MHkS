@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: thi-trac-nghiem-upstash
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: TEACHER_ACCESS_CODE
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

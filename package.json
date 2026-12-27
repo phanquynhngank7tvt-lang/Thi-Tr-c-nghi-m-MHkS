@@ -1,0 +1,13 @@
+{
+  "name": "thi-trac-nghiem-upstash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website thi trac nghiem voi Upstash Redis va Gemini AI",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@upstash/redis": "^1.35.0",
+    "express": "^5.1.0"
+  }
+}
